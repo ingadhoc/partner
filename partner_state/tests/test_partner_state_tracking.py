@@ -3,6 +3,7 @@
 # directory
 ##############################################################################
 
+from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -78,3 +79,40 @@ class TestPartnerStateTracking(TransactionCase):
             self.assertFalse(ref_line.chatter_tracking)
             ref_line.chatter_tracking = True
             self.assertTrue(ref_line.changes)
+
+    def test_changes_on_unsupported_field_types(self):
+        """Odoo can not log html or binary fields in the chatter.
+
+        - "Changes?" can not be set for them, compatible types keep it.
+        - A line already saved with "Changes?" on an html field does not break the
+          partner save and keeps the value.
+        """
+        for field_name in ("comment", "image_1920"):
+            with self.subTest(field=field_name), self.assertRaises(ValidationError):
+                self._add_line(field_name, changes=True)
+
+        for field_name, expected in (("ref", True), ("comment", False)):
+            with self.subTest("track checks changes only on compatible fields", field=field_name):
+                line = self.StateField.new({"track": True})
+                line.field_id = self.env["ir.model.fields"]._get("res.partner", field_name)
+                line._compute_changes()
+                self.assertEqual(line.changes, expected)
+
+        with self.subTest("switching to an unsupported field clears changes even without track"):
+            line = self.StateField.new({"track": False, "changes": True})
+            line.field_id = self.env["ir.model.fields"]._get("res.partner", "comment")
+            line._compute_changes()
+            self.assertFalse(line.changes)
+
+        comment_line = self._add_line("comment", changes=False)
+        # simulate a line saved before the check existed
+        self.env.cr.execute("UPDATE res_partner_state_field SET changes = TRUE WHERE id = %s", [comment_line.id])
+        comment_line.invalidate_recordset(["changes"])
+
+        with self.subTest("the column shows changes unchecked for the unsupported field"):
+            self.assertFalse(comment_line.chatter_tracking)
+
+        with self.subTest("saving the html field does not fail and keeps the value"):
+            tracked = self._tracked_fields({"comment": "<p>Delivery notes</p>", "email": "html@example.com"})
+            self.assertEqual(tracked, {"email"})
+            self.assertEqual(str(self.partner.comment), "<p>Delivery notes</p>")

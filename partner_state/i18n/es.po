@@ -58,6 +58,16 @@ msgid "Changes?"
 msgstr "Cambios?"
 
 #. module: partner_state
+#. odoo-python
+#: code:addons/partner_state/models/res_partner_state_field.py:0
+msgid ""
+"Changes of the field \"%(field)s\" can not be logged in the chatter (type "
+"%(type)s)."
+msgstr ""
+"Los cambios del campo \"%(field)s\" no se pueden registrar en el chatter "
+"(tipo %(type)s)."
+
+#. module: partner_state
 #: model:ir.model,name:partner_state.model_res_company
 msgid "Companies"
 msgstr "Compañías"
@@ -194,6 +204,11 @@ msgstr "Los campos con trazabilidad nativa se registran siempre."
 #: model:ir.model.fields,field_description:partner_state.field_res_partner_state_field__track
 msgid "Track?"
 msgstr "Seguir?"
+
+#. module: partner_state
+#: model:ir.model.fields,field_description:partner_state.field_res_partner_state_field__tracking_supported
+msgid "Tracking Supported"
+msgstr "Seguimiento soportado"
 
 #. module: partner_state
 #: model:ir.model.fields,field_description:partner_state.field_res_company__partner_state_enable
