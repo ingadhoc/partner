@@ -94,7 +94,12 @@ class ResPartner(models.Model):
 
     def _track_get_fields(self):
         tracked_fields = set(super()._track_get_fields())
-        names = self.env["res.partner.state_field"].search([("changes", "=", True)]).mapped("field_id.name")
+        names = (
+            self.env["res.partner.state_field"]
+            .search([("changes", "=", True)])
+            .filtered("tracking_supported")
+            .mapped("field_id.name")
+        )
         # fields_get() with an empty list returns every field
         if names:
             tracked_fields.update(self.fields_get(names, attributes=()))

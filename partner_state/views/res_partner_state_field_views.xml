@@ -9,7 +9,8 @@
                 <field name="approval"/>
                 <field name="native_tracking" column_invisible="True"/>
                 <field name="changes" column_invisible="True"/>
-                <field name="chatter_tracking" string="Changes?" readonly="native_tracking"/>
+                <field name="tracking_supported" column_invisible="True"/>
+                <field name="chatter_tracking" string="Changes?" readonly="native_tracking or not tracking_supported"/>
                 <field name="track"/>
                 <field name="block_edition"/>
             </list>
